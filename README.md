@@ -165,6 +165,15 @@ The **1.059 mm** 3D difference measures model agreement at this pose. It does no
 |---|---|
 | ![Blue parcel under the suction cup](BluePick.png) | ![DH frame origins and suction sensor](MATLAB-Pick.png) |
 
+### How MATLAB draws the graph
+
+For each joint, MATLAB multiplies the transforms from the world frame up to that joint and extracts the first three entries of column 4. Each point is therefore in the same world coordinate system. The final fixed tool offset gives the orange sensor point.
+
+```matlab
+position = T(1:3,4);     % X, Y, Z in metres
+rotation = T(1:3,1:3);   % orientation used by inverse kinematics
+```
+
 The graph connects DH frame origins. Its orange point marks the sensor. The blue lines represent the arm, regardless of parcel colour.
 
 ## 5. Transfer times
@@ -180,7 +189,8 @@ The mean transfer took **6.17 seconds**. Times use the lowest sampled suction pa
 ## Run the project
 
 1. Open [ParcelSorting.ttt](ParcelSorting.ttt) in CoppeliaSim Edu 4.11 and press Play. This demo converts the camera buffer to a string for pixel reading and starts with blue, blue, red. The remaining order varies. The [original scene](Original-Parcel-Sorting.ttt) preserves the randomized sequence and may require the buffer conversion in this version.
-2. Upload [UR10Simple.m](UR10Simple.m) to MATLAB Online and press Run. The script contains recorded inputs and runs independently of CoppeliaSim. It prints the DH table, forward and inverse calculations, comparison and timing results. It also saves Results.txt and UR10Pick.png in a new folder.
+2. Upload [UR10Simple.m](UR10Simple.m) to MATLAB Online and press Run. The script contains recorded inputs and runs independently of CoppeliaSim. Run the entire file. The Command Window shows the DH table with angle offsets, the general formula, a worked A1 entry, A1 through A6, the base and tool transforms, the combined matrix and the eight graph coordinates. It then reports the IK solution, FK comparison and three transfer times. It also saves Results.txt and UR10Pick.png in a new folder.
+
 
 
 
