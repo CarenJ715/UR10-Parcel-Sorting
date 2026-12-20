@@ -25,16 +25,87 @@ For example, at zero joint angles the second and third joint axes are at heights
 |---:|---:|---:|---:|---:|---:|
 | 101.369 | 0.296 | −108.702 | 18.398 | 90.000 | −1.591 |
 
-For joint 1, θ₁ = 101.369° + 90° = 191.369°. For each joint, MATLAB multiplies four standard transformations in order.
+### General DH transformation
+
+Each matrix Aᵢ describes frame i relative to frame i − 1. Multiply the four transformations in this order.
 
 ```text
 Aᵢ = RotZ(θᵢ) × TransZ(dᵢ) × TransX(aᵢ) × RotX(αᵢ)
 
-A₁ ≈ [ -0.9804   0   0.1971   0     ]
-     [ -0.1971   0  -0.9804   0     ]
-     [  0       -1   0        0.109 ]
-     [  0        0   0        1     ]
+     [ cos θᵢ  −sin θᵢ cos αᵢ   sin θᵢ sin αᵢ   aᵢ cos θᵢ ]
+   = [ sin θᵢ   cos θᵢ cos αᵢ  −cos θᵢ sin αᵢ   aᵢ sin θᵢ ]
+     [   0          sin αᵢ          cos αᵢ          dᵢ     ]
+     [   0             0               0             1     ]
 ```
+
+### Worked example for joint 1
+
+For joint 1, θ₁ = 101.369° + 90° = 191.369°. The DH table gives α₁ = −90°, a₁ = 0 m and d₁ = 0.109 m.
+
+- cos θ₁ ≈ −0.9804 and sin θ₁ ≈ −0.1971
+- cos α₁ = 0 and sin α₁ = −1
+
+For example, the top-right entry of the rotation block is sin θ₁ sin α₁ ≈ (−0.1971)(−1) = 0.1971. The last column is [0, 0, 0.109, 1]ᵀ because a₁ is zero.
+
+### All six joint matrices at 15.60 s
+
+The headings show the angles after applying the DH offsets. Translations are in metres. MATLAB uses the full joint angles before rounding the displayed entries.
+
+**Joint 1 · θ₁ = 191.369° · α₁ = -90°**
+
+```text
+A₁ ≈ [  -0.980376          0   0.197135          0 ]
+     [  -0.197135          0  -0.980376          0 ]
+     [          0  -1.000000          0   0.109000 ]
+     [          0          0          0   1.000000 ]
+```
+
+**Joint 2 · θ₂ = -89.704° · α₂ = 0°**
+
+```text
+A₂ ≈ [   0.005163   0.999987          0   0.003160 ]
+     [  -0.999987   0.005163          0  -0.612090 ]
+     [          0          0   1.000000          0 ]
+     [          0          0          0   1.000000 ]
+```
+
+**Joint 3 · θ₃ = -108.702° · α₃ = 0°**
+
+```text
+A₃ ≈ [  -0.320639   0.947202          0  -0.183470 ]
+     [  -0.947202  -0.320639          0  -0.541991 ]
+     [          0          0   1.000000          0 ]
+     [          0          0          0   1.000000 ]
+```
+
+**Joint 4 · θ₄ = 108.398° · α₄ = 90°**
+
+```text
+A₄ ≈ [  -0.315622          0   0.948885          0 ]
+     [   0.948885          0   0.315622          0 ]
+     [          0   1.000000          0   0.163891 ]
+     [          0          0          0   1.000000 ]
+```
+
+**Joint 5 · θ₅ = 90.000° · α₅ = -90°**
+
+```text
+A₅ ≈ [          0          0  -1.000000          0 ]
+     [   1.000000          0          0          0 ]
+     [          0  -1.000000          0   0.115700 ]
+     [          0          0          0   1.000000 ]
+```
+
+**Joint 6 · θ₆ = -91.591° · α₆ = 0°**
+
+```text
+A₆ ≈ [  -0.027771   0.999614          0          0 ]
+     [  -0.999614  -0.027771          0          0 ]
+     [          0          0   1.000000   0.084696 ]
+     [          0          0          0   1.000000 ]
+```
+
+### Combined forward transformation
 
 The base is aligned with the world axes at (−1.100, −0.225, 0.019) m. The final fixed transform takes the robot connection to the suction sensor. Both offsets are included in [UR10Simple.m](UR10Simple.m).
 
@@ -110,5 +181,6 @@ The mean transfer took **6.17 seconds**. Times use the lowest sampled suction pa
 
 1. Open [ParcelSorting.ttt](ParcelSorting.ttt) in CoppeliaSim Edu 4.11 and press Play. This demo converts the camera buffer to a string for pixel reading and starts with blue, blue, red. The remaining order varies. The [original scene](Original-Parcel-Sorting.ttt) preserves the randomized sequence and may require the buffer conversion in this version.
 2. Upload [UR10Simple.m](UR10Simple.m) to MATLAB Online and press Run. The script contains recorded inputs and runs independently of CoppeliaSim. It prints the DH table, forward and inverse calculations, comparison and timing results. It also saves Results.txt and UR10Pick.png in a new folder.
+
 
 
