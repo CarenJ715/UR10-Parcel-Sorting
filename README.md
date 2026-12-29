@@ -1,3 +1,5 @@
+![Group 7 UR10 automated parcel sorting](Banner.svg)
+
 # Group 7 · UR10 automated parcel sorting
 
 **A six-axis arm lifts boxes from a moving conveyor and sorts them onto two pallets.** Blue goes to Intercity. Red goes to Local.
@@ -27,6 +29,8 @@ The shaded interval shows when the box is attached. The first transfer takes **2
 ![Accelerated full sorting run from two angles](Batch.gif)
 
 ## How the station works
+
+![Conveyor, vision sensor, vacuum cup, then blue parcels to Intercity and red parcels to Local](Flow.svg)
 
 This is **material handling and palletizing after packing** on a conveyor-based production line. A vision sensor checks colour and position. The controller holds the detected parcel for pickup while the conveyor continues running. A vacuum cup carries each box to its assigned slot.
 
