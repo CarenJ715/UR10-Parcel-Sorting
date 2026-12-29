@@ -36,6 +36,30 @@ This is **material handling and palletizing after packing** on a conveyor-based 
 
 **Why the UR10?** The six rotary joints allow the articulated arm to reach both pallets from one base while keeping the cup facing down. The [original UR10](https://www.universal-robots.com/media/50895/ur10_en.pdf) has a nominal reach of 1,300 mm and a rated payload of 10 kg. The simulation uses 220 mm boxes of 0.5 kg each. A physical installation must also account for tooling and load distribution.
 
+## Robot choice
+
+The International Federation of Robotics groups industrial robots by mechanical structure [3]. This table compares the main types for this parcel station.
+
+| Robot type | How it moves | Typical work | Fit for this station |
+|---|---|---|---|
+| **Articulated** | Three or more rotary joints | Welding, handling, palletizing | **Chosen.** Reaches the belt and both pallets from one base |
+| SCARA | Two parallel rotary joints and a vertical slide | Small parts assembly | Fast, but its vertical travel is usually short for stacking |
+| Cartesian | Three straight axes | Gantry loading, palletizing | Suitable, but needs a frame around the pallets |
+| Delta | Parallel arms from an overhead base | Fast picking of light items | Fast, but has a shallow workspace |
+| Cylindrical | Rotating base with straight axes | Machine loading | Less able to approach from different angles |
+
+## Manufacturing process
+
+The station sits at the end of a **discrete production line**, where separate items are counted, packed and shipped.
+
+**Packing → Conveyor → Colour sorting and palletizing → Pallet transfer → Dispatch**
+
+This project simulates the conveyor, sorting and palletizing stages. Packing, pallet transfer and dispatch are outside the simulation.
+
+**Type of automation.** The station uses **programmable automation**. The same arm follows a stored sequence, and the program can be changed for new pallet positions or routes. It also handles blue and red boxes in mixed order without stopping to change tools.
+
+**Type of task.** The robot handles finished parcels and does not join parts together. It is a material handling station that supports the assembly line.
+
 ## Performance
 
 ![Transfer duration and sensor model differences across 18 parcels](Performance.svg)
@@ -50,6 +74,26 @@ B means blue and R means red in the parcel IDs. Beneath each bar, **A** and **R*
 | Was routing correct? | **9 blue** boxes reached Intercity and **9 red** reached Local. At release, each centre was within 0.35 m of the intended pallet centre along both horizontal axes. |
 
 **Benefits and limitations.** One programmable arm serves two routes and removes a repetitive handling step. Both routes depend on that arm. The controller knows the assigned colour, simulates attachment and sets the final slot position directly. The next test should use independent colour checks, variable box sizes and failed pickups. No manual baseline was measured.
+
+## Advantages and disadvantages
+
+| Advantages | Disadvantages |
+|---|---|
+| One arm serves two destinations | If the arm stops, both routes stop |
+| Takes over repetitive lifting | High starting cost for the robot, gripper and safety equipment |
+| Places every box in a planned slot | Limited by the arm's reach and payload |
+| Routes and slots can be reprogrammed | Needs trained staff and regular maintenance |
+| Records data for every cycle | Suction can fail on damaged, dusty or uneven boxes |
+
+**Before real use:**
+
+**Safety.** A risk assessment is needed even for a collaborative robot, because the gripper, boxes and pallet area add their own hazards. ISO 10218-2:2025 covers robot applications and cells [4].
+
+**Gripper.** A vacuum loss check would detect a dropped or missed box.
+
+**Lighting.** The vision sensor should be tested under the warehouse's own lighting.
+
+**Pallet changeover.** The arm must stop or work elsewhere while a full pallet is removed.
 
 ## Calculations
 
@@ -239,6 +283,28 @@ The error combines the three position differences and nine rotation matrix diffe
 </details>
 
 </details>
+
+## Conclusion
+
+The simulation shows one UR10 sorting a mixed line of parcels onto two pallets. It placed **18 of 18** boxes in the correct zones in **252.15 s**, or **4.28 parcels/min**. The MATLAB model agreed with the simulated sensor to within **1.127 mm** at every recorded pick and release.
+
+The cup carried a parcel for only 37.72% of the run, so the approach, return and waiting stages offer the most room for improvement. The results describe a simulation. A real station would still need tests of the gripper, sensor, safety system and cycle time.
+
+## References
+
+[1] Universal Robots, [UR10 technical specifications](https://www.universal-robots.com/media/50895/ur10_en.pdf).
+
+[2] Universal Robots, [DH parameters for calculations of kinematics and dynamics](https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/).
+
+[3] International Federation of Robotics, [World Robotics 2016, Industrial Robots, Chapter 1](https://ifr.org/img/office/Industrial_Robots_2016_Chapter_1_2.pdf).
+
+[4] ISO, [ISO 10218-2:2025, Robotics, Safety requirements, Part 2: Industrial robot applications and robot cells](https://www.iso.org/standard/73934.html).
+
+[5] Coppelia Robotics, [CoppeliaSim](https://www.coppeliarobotics.com/).
+
+## AI assistance
+
+Claude, an AI assistant by Anthropic, drew the cover banner and the process flow picture. It also drafted the sections on robot choice, manufacturing process, advantages and disadvantages, conclusion and references.
 
 ## Project files
 
