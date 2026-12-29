@@ -1,60 +1,58 @@
-# Automated parcel sorting with a UR10 robotic arm
+# Group 7 · UR10 automated parcel sorting
 
-**Conveyor-based material handling · CoppeliaSim Edu · MATLAB**
+**A six-axis arm lifts boxes from a moving conveyor and sorts them onto two pallets.** Blue goes to Intercity. Red goes to Local.
 
-[Watch the transfer](#8-simulation-demonstration) · [See the results](#9-results-and-discussion) · [Run the project](#run-the-project) · [Open MATLAB code](UR10Simple.m)
+| Correct pallet zones | Batch time | Output rate | Mean carrying time |
+|:---:|:---:|:---:|:---:|
+| **18 / 18** | **252.15 s** | **4.28 parcels/min** | **5.28 s** |
 
-## 1. Introduction
+[Watch the full run](#full-batch) · [Performance](#performance) · [Calculations](#calculations) · [Project files](#project-files)
 
-At the end of a production line, parcels must reach the right dispatch pallet. This project models a sorting station where a UR10 picks up a parcel from a conveyor and places it on either the Local or Intercity pallet. The first blue parcel provides a common example for the simulation and the mathematical analysis.
+## Six views of one transfer
 
-![UR10 vacuum cup over the first blue parcel on the conveyor](BluePick.png)
+Follow the first blue box. The arm approaches from above, grips the box, lifts it clear of the belt, turns toward Intercity and lowers it into the first slot. The six views share the same simulation timeline, from **12.5 to 23.5 seconds**.
 
-*The first blue pick at 15.60 s of simulation time. The vacuum cup approaches the flat top of the parcel.*
+![Six synchronized views of the UR10 picking and placing the first blue box](Views.gif)
 
-## 2. Project objectives
+*The front view replays recorded joint angles and the active parcel position. The gripper view uses a magnified side view during pickup. The last panel shows the vision sensor image.*
 
-- Route red parcels to Local and blue parcels to Intercity using one robot.
-- Calculate the suction sensor pose from the six recorded joint angles, then solve for angles that reach the measured pose.
-- Measure transfer time, examine the interval between placements and quantify the difference between MATLAB and CoppeliaSim.
+![Sensor height over the first transfer](Lift.svg)
 
-## 3. Why we selected the UR10
+The shaded interval shows when the box is attached. The first transfer takes **21.80 − 15.40 = 6.40 s**. The sensor rises again after release as the arm returns for the next box.
 
-The robot must reach across the conveyor and serve two pallets from a fixed base. The UR10 is a **six-axis articulated collaborative robot**. Its shoulder and elbow position the tool over a parcel, while its wrist lets the suction cup face down during the lift and placement.
+## Full batch
 
-| UR10 feature | Why it matters at this station |
+**Watch all 18 parcels at 10× speed.** The left view shows the station. The right view shows the two 3 × 3 pallet grids filling up. The time counter is in simulation seconds.
+
+![Accelerated full sorting run from two angles](Batch.gif)
+
+## How the station works
+
+This is **material handling and palletizing after packing** on a conveyor-based production line. A vision sensor checks colour and position. The controller holds the detected parcel for pickup while the conveyor continues running. A vacuum cup carries each box to its assigned slot.
+
+**Why the UR10?** The six rotary joints allow the articulated arm to reach both pallets from one base while keeping the cup facing down. The [original UR10](https://www.universal-robots.com/media/50895/ur10_en.pdf) has a nominal reach of 1,300 mm and a rated payload of 10 kg. The simulation uses 220 mm boxes of 0.5 kg each. A physical installation must also account for tooling and load distribution.
+
+## Performance
+
+![Transfer duration and sensor model differences across 18 parcels](Performance.svg)
+
+B means blue and R means red in the parcel IDs. Beneath each bar, **A** and **R** mark the sensor model differences at attachment and release.
+
+| Question | Finding |
 |---|---|
-| Six rotary joints | The arm can change the tool position and orientation as it moves between destinations. |
-| 1,300 mm reach | The pallet grid centres are approximately 700 mm horizontally from the base. The three recorded transfers demonstrate access to the sampled slots. Height and tool orientation also affect reach. |
-| 10 kg rated payload | The controller assigns each parcel a mass of 0.5 kg. A physical installation would also need to account for the gripper, mounting hardware and load distribution. |
-| ±0.1 mm specified repeatability | Repeated placement matters when filling pallet slots. The manufacturer's figure describes the physical robot under test conditions. This project checks a simulated pose separately. |
+| How efficiently was the arm used? | The cup carried a parcel for **37.72%** of the run. Startup, approach, return and waiting account for the rest. Logging those stages separately would help identify delays. |
+| How fast was production? | **18 × 60 / 252.15 = 4.28 parcels/min** including startup and the final return. Consecutive releases averaged **13.36 s** apart. Carrying time alone would overestimate throughput. |
+| How closely did the model match? | Across 36 attachment and release poses, the largest distance between the DH prediction and the simulated sensor was **1.127 mm**. This measures model agreement, not physical repeatability. |
+| Was routing correct? | **9 blue** boxes reached Intercity and **9 red** reached Local. At release, each centre was within 0.35 m of the intended pallet centre along both horizontal axes. |
 
-Specifications come from the [original UR10 technical sheet](https://www.universal-robots.com/media/50895/ur10_en.pdf). The simulated vacuum cup suits the flat faces of the modelled boxes.
+**Benefits and limitations.** One programmable arm serves two routes and removes a repetitive handling step. Both routes depend on that arm. The controller knows the assigned colour, simulates attachment and sets the final slot position directly. The next test should use independent colour checks, variable box sizes and failed pickups. No manual baseline was measured.
 
-## 4. Manufacturing process and assembly-line role
+## Calculations
 
-This station performs **automated material handling** after packing. The conveyor transports individual items, the sensor identifies their route, and the arm performs pick-and-place and palletizing. On an assembly line, this operation could move finished, boxed products from packing to dispatch. The simulation covers sorting and palletizing only.
+The main example uses the original first blue pick at **15.60 s**, during the grip. Its sensor coordinates come from an earlier run of the same scene. The batch graphs above use the newer attachment log. The original MATLAB script estimates three transfers from height minima, so its 6.17 s average covers a different sample and timing method.
 
-## 5. Case study — two destinations on one conveyor
-
-The scene controller generates 220 mm cubic parcels. A full batch is configured for nine red and nine blue parcels. The demonstration starts with blue, blue and red so the first example is easy to follow.
-
-```mermaid
-flowchart TD
-    A[Conveyor feeds a parcel] --> B[Vision sensor checks colour and position]
-    B --> C[Controller holds the centred parcel in the queue]
-    C --> D[UR10 lowers the cup and lifts the parcel]
-    D --> E{Assigned colour}
-    E -->|Blue| F[Intercity pallet]
-    E -->|Red| G[Local pallet]
-    F --> H[Release in the next slot]
-    G --> H
-    H --> I[Return for the next parcel]
-```
-
-The conveyor continues running while the controller holds a detected parcel for pickup. The controller uses the colour assigned at spawning to match the detection to a parcel and command its route. The simulation models suction by attaching the parcel to a tool frame and detaching it at the destination. These simplifications matter when interpreting sorting performance.
-
-## 6. Denavit–Hartenberg parameters
+<details>
+<summary><strong>1 · Denavit–Hartenberg parameters and link dimensions</strong></summary>
 
 The UR10 has six revolute joints. Each row describes one step from the previous coordinate frame to the next. This approximate standard DH model uses the zero position of the CoppeliaSim scene. The angle used in each matrix is the recorded joint angle plus its offset.
 
@@ -69,9 +67,10 @@ The UR10 has six revolute joints. Each row describes one step from the previous 
 
 For example, at zero joint angles the second and third joint axes are at heights 0.128000 m and 0.740098 m. Their vertical separation gives **a₂ ≈ 0.740098 − 0.128000 = 0.612098 m**. The first offset is **d₁ = 0.128 − 0.019 = 0.109 m** above the chosen base.
 
-## 7. Kinematics of the first blue pick
+</details>
 
-### Forward kinematics
+<details>
+<summary><strong>2 · Forward kinematics, A₁ to A₆ and the suction sensor coordinates</strong></summary>
 
 **Where is the suction sensor at 15.60 s?** Start with the recorded joint angles in degrees.
 
@@ -179,9 +178,15 @@ T = T_world_base × A₁ × A₂ × A₃ × A₄ × A₅ × A₆ × T_connection
 
 The upper-left 3 × 3 block gives orientation. The last column gives the predicted sensor position **(−424.94, −256.35, 398.87) mm**.
 
-| CoppeliaSim at 15.60 s | MATLAB at 15.60 s |
-|---|---|
-| ![Blue parcel under the suction cup](BluePick.png) | ![DH frame origins and suction sensor](MATLAB-Pick.png) |
+| Sensor axis | MATLAB (mm) | CoppeliaSim (mm) | Absolute difference (mm) |
+|---|---:|---:|---:|
+| X | -424.94 | -425.59 | 0.653 |
+| Y | -256.35 | -256.55 | 0.191 |
+| Z | 398.87 | 398.06 | 0.811 |
+
+The Euclidean distance between the predicted and measured positions is **1.059 mm** at this pose.
+
+![First pick in the MATLAB kinematic model](MATLAB-Pick.png)
 
 #### How MATLAB draws the graph
 
@@ -194,7 +199,10 @@ rotation = T(1:3,1:3);   % orientation used by inverse kinematics
 
 The graph connects DH frame origins. Its orange point marks the sensor. The blue lines represent the arm, regardless of parcel colour.
 
-### Inverse kinematics
+</details>
+
+<details>
+<summary><strong>3 · Inverse kinematics and recorded joint angles</strong></summary>
 
 **Which angles reach the measured sensor pose?** MATLAB uses the full recorded position and orientation below. Translation is in metres.
 
@@ -226,71 +234,10 @@ The error combines the three position differences and nine rotation matrix diffe
 
 </details>
 
-## 8. Simulation demonstration
+</details>
 
-![UR10 picks a blue parcel from the conveyor and places it on the Intercity pallet](Demo.gif)
+## Project files
 
-[Open the full-resolution MP4](BlueParcel.mp4) for playback controls. The clip begins at 8.00 s of simulation time. The pick appears **7.60 s into the clip** and placement at **13.95 s**. The transfer takes **21.95 − 15.60 = 6.35 s**.
-
-The clip is a separate run with the same first parcel colour and timing. Small pose differences between runs are possible.
-
-## 9. Results and discussion
-
-### Production speed and efficiency
-
-| Parcel | Destination | Pick (s) | Place (s) | Transfer (s) |
-|---|---|---:|---:|---:|
-| Blue 1 | Intercity | 15.60 | 21.95 | 6.35 |
-| Blue 2 | Intercity | 29.35 | 35.25 | 5.90 |
-| Red 3 | Local | 42.90 | 49.15 | 6.25 |
-
-The mean transfer took **6.17 seconds**. Times use the lowest sampled suction pad positions at the conveyor and pallets. They exclude the return trip and waiting time. A throughput estimate would require full cycles over a longer run.
-
-**How much time falls outside the transfer?** The first two placements were 35.25 − 21.95 = 13.30 s apart. The next two were 49.15 − 35.25 = 13.90 s apart. The average interval was **13.60 s**, equivalent to **4.41 placements per minute** over those two intervals. This short observation cannot establish a sustained production rate.
-
-The second and third transfers occupied 5.90 + 6.25 = 12.15 s of the 27.20 s between the first and third placements, or **44.7%**. The remaining 15.05 s includes return, approach and any waiting. Logging these stages separately would show where time could be saved. There is no manual benchmark for a percentage improvement.
-
-### Position comparison at the first pick
-
-| Sensor axis | MATLAB (mm) | CoppeliaSim (mm) | Absolute difference (mm) |
-|---|---:|---:|---:|
-| X | -424.94 | -425.59 | 0.653 |
-| Y | -256.35 | -256.55 | 0.191 |
-| Z | 398.87 | 398.06 | 0.811 |
-
-Using the unrounded coordinates, the 3D distance is approximately √(0.6528² + 0.1905² + 0.8112²) = **1.059 mm**. This measures agreement between two models at a single sensor pose. Measuring physical repeatability would require repeated trials at the same target.
-
-## 10. Advantages and disadvantages
-
-| Benefit | Trade-off |
-|---|---|
-| One arm serves both destinations. | The pallets share one robot, so a delay affects both routes. |
-| The controller assigns the next slot automatically. | A change in parcel dimensions may require new spacing and approach heights. |
-| A vacuum cup can lift the modelled boxes from above. | Damaged or porous surfaces may prevent a reliable seal. |
-
-## 11. Limitations and improvements
-
-- **Sorting reliability.** Test all 18 parcels and independently compare detected colours and final destinations. The current controller also knows each parcel's assigned colour.
-- **Gripping and motion.** Test moving pickups, variable parcel sizes and failed vacuum seals. The present model holds parcels still for pickup and places them directly into slots.
-- **Deployment.** Assess pinch points, dropped loads and access to the moving conveyor before physical trials. A collaborative arm is only one component of the station.
-
-## 12. Conclusion
-
-The UR10 transferred parcels to both destinations. Three sampled transfers averaged **6.17 s**, and the first pick gave a **1.059 mm** difference between the calculated and recorded sensor positions. The longer placement interval shows why evaluating the entire cycle matters when estimating production speed.
-
-## Run the project
-
-1. Open [ParcelSorting.ttt](ParcelSorting.ttt) in CoppeliaSim Edu 4.11 and press Play. This demo converts the camera buffer to a string for pixel reading and starts with blue, blue, red. The remaining order varies. The [original scene](Original-Parcel-Sorting.ttt) preserves the randomized sequence and may require the buffer conversion in this version.
-2. Upload [UR10Simple.m](UR10Simple.m) to MATLAB Online and press Run. The script contains recorded inputs and runs independently of CoppeliaSim. Run the entire file. The Command Window shows the DH table with angle offsets, the general formula, a worked A1 entry, A1 through A6, the base and tool transforms, the combined matrix and the eight graph coordinates. It then reports the IK solution, FK comparison and three transfer times. It also saves Results.txt and UR10Pick.png in a new folder.
-
-## 13. References and team contributions
-
-- Universal Robots, [UR10 technical specifications](https://www.universal-robots.com/media/50895/ur10_en.pdf).
-- Universal Robots, [DH parameters for kinematics and dynamics](https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/). The calculations above use the scene's reference frames and angular offsets.
-- Project evidence includes the [original CoppeliaSim scene](Original-Parcel-Sorting.ttt), [demonstration scene](ParcelSorting.ttt), [MATLAB calculations](UR10Simple.m) and [recorded transfer](BlueParcel.mp4).
-
-| Team responsibility | Contribution |
-|---|---|
-| CoppeliaSim development | Conveyor, vision sensor, sorting controller and robot movement |
-| MATLAB analysis | DH model, forward and inverse kinematics, sensor comparison and timing analysis |
-
+- **[CoppeliaSim demo](ParcelSorting.ttt)** — open in CoppeliaSim Edu 4.11 and press Play. The first three boxes are blue, blue and red. Later colours can vary. The demo adapts the image buffer for pixel reading. [Original scene](Original-Parcel-Sorting.ttt)
+- **[Motion data](Motion.csv)** — simulation seconds, six joint angles in radians, sensor and box coordinates in metres, attachment state, completion count and vision signal. Box coordinates are placeholders when no parcel is assigned.
+- **[MATLAB verification](UR10Simple.m)** — run the whole file in MATLAB Online to reproduce the worked example. [DH reference from Universal Robots](https://www.universal-robots.com/articles/ur/application-installation/dh-parameters-for-calculations-of-kinematics-and-dynamics/)
