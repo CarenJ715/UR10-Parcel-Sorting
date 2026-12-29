@@ -6,6 +6,10 @@
 
 **Group members:** Caren Jong Wan Wen · Muhammad Shahrul Haqimi Bin Shaifuzi · Muhammad Haziq Aiman Bin Mohd Hazarudin
 
+**Course:** KKMM4833 Manufacturing Automation
+
+**Lecturers:** Dr. Hawa Binti Hishamuddin · Prof. Madya Ir. Dr. Rizauddin Bin Ramli
+
 | Correct pallet zones | Batch time | Output rate | Mean carrying time |
 |:---:|:---:|:---:|:---:|
 | **18 / 18** | **252.15 s** | **4.28 parcels/min** | **5.28 s** |
